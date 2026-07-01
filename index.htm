@@ -1,0 +1,1680 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام التعلم الذاتي - الدراسات الاجتماعية - الصف العاشر</title>
+<style>
+  :root {
+    --primary: #1b5e20;
+    --secondary: #2e7d32;
+    --accent: #66bb6a;
+    --light: #e8f5e9;
+    --gold: #f9a825;
+    --white: #ffffff;
+    --gray: #f5f5f5;
+    --dark: #1a1a1a;
+    --red: #c62828;
+    --blue: #1565c0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+    color: var(--dark);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+  /* HEADER */
+  .main-header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 18px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .main-header h1 { font-size: 1.3em; font-weight: 700; }
+  .main-header .subtitle { font-size: 0.85em; opacity: 0.85; margin-top: 3px; }
+  .header-logo { font-size: 2.5em; }
+  .nav-tabs {
+    display: flex;
+    gap: 10px;
+    padding: 15px 30px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 8px 20px;
+    border-radius: 25px;
+    border: 2px solid var(--secondary);
+    background: white;
+    color: var(--secondary);
+    cursor: pointer;
+    font-size: 0.9em;
+    font-weight: 600;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+  .nav-tab.active, .nav-tab:hover {
+    background: var(--secondary);
+    color: white;
+  }
+  /* SCREENS */
+  .screen { display: none; padding: 25px 30px; max-width: 1100px; margin: 0 auto; }
+  .screen.active { display: block; }
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border-right: 5px solid var(--accent);
+  }
+  .card h2 { color: var(--primary); margin-bottom: 12px; font-size: 1.2em; }
+  .card h3 { color: var(--secondary); margin-bottom: 10px; }
+  /* UNIT CARDS */
+  .units-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 15px; }
+  .unit-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    cursor: pointer;
+    transition: all 0.3s;
+    border-top: 4px solid var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+  .unit-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(102,187,106,0.1));
+  }
+  .unit-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+  .unit-card.completed { border-top-color: var(--gold); }
+  .unit-card.locked { opacity: 0.6; cursor: not-allowed; }
+  .unit-number {
+    font-size: 2em;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .unit-title { font-size: 1em; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .unit-desc { font-size: 0.85em; color: #666; }
+  .unit-status {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    font-weight: 600;
+  }
+  .status-locked { background: #eee; color: #999; }
+  .status-available { background: var(--light); color: var(--secondary); }
+  .status-completed { background: #fff3e0; color: #e65100; }
+  /* PROGRESS */
+  .progress-bar-container { background: #e0e0e0; border-radius: 10px; height: 12px; margin: 8px 0; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--secondary)); transition: width 0.5s ease; }
+  /* LESSON */
+  .lesson-content {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    line-height: 1.9;
+    font-size: 1em;
+  }
+  .lesson-content p { margin-bottom: 15px; text-align: justify; }
+  .lesson-content .keyword {
+    background: var(--light);
+    color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .lesson-content ul { padding-right: 20px; margin-bottom: 15px; }
+  .lesson-content li { margin-bottom: 8px; }
+  .difficulty-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .diff-tab {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 2px solid #ddd;
+    background: white;
+    cursor: pointer;
+    font-size: 0.85em;
+    font-weight: 600;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+  .diff-tab.active { background: var(--secondary); color: white; border-color: var(--secondary); }
+  .diff-content { display: none; }
+  .diff-content.active { display: block; }
+  /* QUESTIONS */
+  .question-card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    border-right: 4px solid var(--blue);
+  }
+  .question-text { font-size: 1em; font-weight: 700; color: var(--primary); margin-bottom: 15px; line-height: 1.7; }
+  .question-type-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-size: 0.75em;
+    font-weight: 700;
+    margin-bottom: 12px;
+    background: #e3f2fd;
+    color: var(--blue);
+  }
+  .options-list { list-style: none; }
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: 2px solid #e0e0e0;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .option-item:hover { border-color: var(--accent); background: var(--light); }
+  .option-item.selected { border-color: var(--secondary); background: var(--light); }
+  .option-item.correct { border-color: #2e7d32; background: #e8f5e9; }
+  .option-item.wrong { border-color: var(--red); background: #ffebee; }
+  .option-radio {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid #bbb;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .option-item.selected .option-radio { border-color: var(--secondary); background: var(--secondary); }
+  .option-item.correct .option-radio { border-color: #2e7d32; background: #2e7d32; }
+  .option-item.wrong .option-radio { border-color: var(--red); background: var(--red); }
+  .option-radio::after { content: ''; display: none; }
+  .option-item.selected .option-radio::after,
+  .option-item.correct .option-radio::after,
+  .option-item.wrong .option-radio::after {
+    display: block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: white;
+  }
+  .option-text { font-size: 0.95em; }
+  .feedback-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.9em;
+    display: none;
+  }
+  .feedback-box.correct { background: #e8f5e9; color: #1b5e20; border-right: 4px solid #2e7d32; }
+  .feedback-box.wrong { background: #ffebee; color: #b71c1c; border-right: 4px solid #c62828; }
+  .hint-box {
+    background: #fff8e1;
+    border-right: 4px solid var(--gold);
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.88em;
+    color: #5d4037;
+    margin-top: 10px;
+    display: none;
+  }
+  /* BUTTONS */
+  .btn {
+    padding: 12px 28px;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 700;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--secondary), var(--primary)); color: white; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(46,125,50,0.4); }
+  .btn-secondary { background: white; color: var(--secondary); border: 2px solid var(--secondary); }
+  .btn-secondary:hover { background: var(--light); }
+  .btn-gold { background: linear-gradient(135deg, #f9a825, #f57f17); color: white; }
+  .btn-danger { background: linear-gradient(135deg, #c62828, #b71c1c); color: white; }
+  .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+  /* RESULTS */
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    font-size: 2.2em;
+    font-weight: 800;
+    margin: 0 auto 20px;
+    color: white;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+  .score-label { font-size: 0.4em; font-weight: 400; }
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+  .result-item {
+    background: var(--gray);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+  }
+  .result-item .val { font-size: 1.5em; font-weight: 800; color: var(--primary); }
+  .result-item .lbl { font-size: 0.8em; color: #666; margin-top: 5px; }
+  /* TEACHER DASHBOARD */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+  .stat-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    border-bottom: 4px solid var(--accent);
+  }
+  .stat-card .stat-val { font-size: 2em; font-weight: 800; color: var(--primary); }
+  .stat-card .stat-lbl { font-size: 0.8em; color: #777; margin-top: 5px; }
+  .table-wrapper { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+  th { background: var(--primary); color: white; padding: 12px 15px; font-size: 0.9em; }
+  td { padding: 11px 15px; font-size: 0.88em; border-bottom: 1px solid #f0f0f0; }
+  tr:hover td { background: var(--light); }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78em;
+    font-weight: 700;
+  }
+  .badge-green { background: #e8f5e9; color: #1b5e20; }
+  .badge-yellow { background: #fff8e1; color: #e65100; }
+  .badge-red { background: #ffebee; color: #c62828; }
+  /* CERTIFICATE */
+  .certificate-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+  .certificate {
+    width: 820px;
+    max-width: 100%;
+    background: white;
+    border: 12px solid var(--gold);
+    border-radius: 20px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  }
+  .certificate::before {
+    content: '';
+    position: absolute;
+    top: 12px; left: 12px; right: 12px; bottom: 12px;
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+  .certificate-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    opacity: 0.03;
+    background: repeating-linear-gradient(45deg, var(--primary) 0, var(--primary) 1px, transparent 1px, transparent 50px);
+    pointer-events: none;
+  }
+  .cert-header { text-align: center; margin-bottom: 25px; }
+  .cert-logo { font-size: 3.5em; margin-bottom: 10px; }
+  .cert-school { font-size: 1em; color: var(--primary); font-weight: 700; margin-bottom: 5px; }
+  .cert-title { font-size: 2em; color: var(--gold); font-weight: 900; text-shadow: 1px 1px 3px rgba(0,0,0,0.1); margin: 15px 0; }
+  .cert-divider { height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 15px 0; }
+  .cert-body { text-align: center; margin: 20px 0; }
+  .cert-student-name { font-size: 1.8em; color: var(--primary); font-weight: 800; border-bottom: 2px dotted var(--gold); display: inline-block; padding: 0 30px 8px; margin: 10px 0; }
+  .cert-text { font-size: 0.95em; color: #444; line-height: 2; margin: 10px 0; }
+  .cert-score { font-size: 2.5em; color: var(--secondary); font-weight: 900; margin: 10px 0; }
+  .cert-level { font-size: 1.1em; color: var(--gold); font-weight: 700; }
+  .cert-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+  .cert-sig { text-align: center; }
+  .cert-sig-line { border-top: 2px solid #ccc; margin: 10px 30px; padding-top: 8px; }
+  .cert-sig-name { font-weight: 700; color: var(--primary); }
+  .cert-sig-role { font-size: 0.8em; color: #777; }
+  .cert-ornament { text-align: center; font-size: 1.5em; color: var(--gold); margin: 8px 0; }
+  /* STUDENT LOGIN */
+  .login-box {
+    max-width: 450px;
+    margin: 40px auto;
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .login-box .icon { font-size: 4em; margin-bottom: 15px; }
+  .login-box h2 { color: var(--primary); margin-bottom: 10px; }
+  .login-box p { color: #777; margin-bottom: 25px; font-size: 0.9em; }
+  .input-field {
+    width: 100%;
+    padding: 13px 18px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 1em;
+    font-family: inherit;
+    text-align: right;
+    margin-bottom: 15px;
+    transition: border-color 0.3s;
+  }
+  .input-field:focus { outline: none; border-color: var(--accent); }
+  /* ALERT */
+  .alert {
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    font-size: 0.9em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert-info { background: #e3f2fd; color: #1565c0; border-right: 4px solid #1565c0; }
+  .alert-success { background: #e8f5e9; color: #1b5e20; border-right: 4px solid #2e7d32; }
+  .alert-warning { background: #fff8e1; color: #e65100; border-right: 4px solid #f9a825; }
+  /* ADAPTIVE INDICATOR */
+  .adaptive-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+  .adaptive-high { background: #e8f5e9; color: #1b5e20; }
+  .adaptive-mid { background: #fff8e1; color: #e65100; }
+  .adaptive-low { background: #ffebee; color: #c62828; }
+  /* FOOTER */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: rgba(255,255,255,0.9);
+    text-align: center;
+    padding: 12px;
+    font-size: 0.82em;
+    z-index: 200;
+    letter-spacing: 0.3px;
+  }
+  /* LOADING */
+  .loading-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+  }
+  .spinner {
+    width: 60px; height: 60px;
+    border: 5px solid var(--light);
+    border-top-color: var(--secondary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .chart-bar-container { margin-top: 15px; }
+  .chart-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .chart-label { width: 160px; font-size: 0.85em; text-align: right; flex-shrink: 0; }
+  .chart-bar-wrap { flex: 1; background: #e0e0e0; border-radius: 5px; height: 22px; overflow: hidden; }
+  .chart-bar-fill { height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--accent), var(--secondary)); transition: width 0.8s ease; display: flex; align-items: center; justify-content: flex-end; padding-left: 8px; color: white; font-size: 0.75em; font-weight: 700; }
+  .tooltip { position: relative; }
+  .tooltip:hover::after { content: attr(data-tip); position: absolute; bottom: 110%; right: 0; background: #333; color: white; padding: 6px 10px; border-radius: 8px; font-size: 0.78em; white-space: nowrap; z-index: 10; }
+  @media (max-width: 600px) {
+    .main-header { padding: 12px 15px; }
+    .screen { padding: 15px; }
+    .nav-tabs { padding: 10px 15px; }
+    .certificate { padding: 20px; }
+    .cert-footer { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body * { visibility: hidden; }
+    .certificate, .certificate * { visibility: visible; }
+    .certificate { position: absolute; top: 0; left: 0; width: 100%; border: none; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="color:var(--primary);font-size:1.1em;font-weight:700;">جارٍ تحميل نظام التعلم الذاتي...</div>
+  <div style="color:#777;font-size:0.85em;margin-top:8px;">الدراسات الاجتماعية - الصف العاشر</div>
+</div>
+
+<!-- HEADER -->
+<div class="main-header">
+  <div>
+    <div class="main-header h1" style="font-size:1.25em;font-weight:800;">🏫 نظام التعلم الذاتي التفاعلي</div>
+    <div class="subtitle">الدراسات الاجتماعية | الصف العاشر | الفصل الثالث 2025-2026</div>
+  </div>
+  <div class="header-logo">📚</div>
+</div>
+
+<!-- NAV -->
+<div class="nav-tabs" id="mainNav">
+  <button class="nav-tab active" onclick="safeSwitch('home')">🏠 الرئيسية</button>
+  <button class="nav-tab" onclick="safeSwitch('units')">📖 الوحدات التعليمية</button>
+  <button class="nav-tab" onclick="safeSwitch('results')">📊 نتائجي</button>
+  <button class="nav-tab" onclick="safeSwitch('certificate')">🏆 شهادتي</button>
+  <button class="nav-tab" onclick="safeSwitch('teacher')">👨‍🏫 لوحة المعلم</button>
+</div>
+
+<!-- SCREENS -->
+<div id="homeScreen" class="screen active"></div>
+<div id="unitsScreen" class="screen"></div>
+<div id="lessonScreen" class="screen"></div>
+<div id="quizScreen" class="screen"></div>
+<div id="resultScreen" class="screen"></div>
+<div id="resultsScreen" class="screen"></div>
+<div id="certificateScreen" class="screen"></div>
+<div id="teacherScreen" class="screen"></div>
+
+<!-- FOOTER -->
+<div class="bottom-bar">
+  🏫 مدرسة محمد بن راشد – الحلقة الثالثة – بنين – دبي &nbsp;|&nbsp; تصميم وتطوير: رائد السقار
+</div>
+
+<script>
+try {
+// ═══════════════════════════════════════════════
+//  DATA ENGINE
+// ═══════════════════════════════════════════════
+const UNITS_DATA = [
+  {
+    id: 1,
+    title: "الثورة الصناعية واختراعاتها",
+    topic: "أهم اختراعات الثورة الصناعية وأثرها في حياة الإنسان",
+    icon: "⚙️",
+    color: "#1565c0",
+    outcome: "يوضح أهم اختراعات الثورة الصناعية التي مازال يستفيد منها الإنسان في الوقت الحاضر",
+    level: "فهم أساسي",
+    content: {
+      normal: `<p>تُعدّ <span class="keyword">الثورة الصناعية</span> من أبرز المحطات التي غيّرت وجه التاريخ البشري تغييراً جذرياً وعميقاً، إذ بدأت في بريطانيا في القرن الثامن عشر وامتدت تداعياتها لتشمل العالم بأسره. وقد أسهمت هذه الثورة في الانتقال من الاقتصاد الزراعي القائم على العمل اليدوي إلى الاقتصاد الصناعي الضخم المعتمد على الآلة والتكنولوجيا.</p>
+      <p>من أبرز اختراعات هذه الحقبة: <span class="keyword">المحرك البخاري</span> الذي ابتكره جيمس واط، وأسهم في تشغيل المصانع والقطارات والسفن. كما ظهرت <span class="keyword">المنسجة الميكانيكية</span> التي أحدثت ثورة في صناعة النسيج، و<span class="keyword">القاطرة البخارية</span> التي جعلت الانتقال بين المدن أسرع وأيسر.</p>
+      <p>في مجال الاتصالات، جاء اختراع <span class="keyword">التلغراف</span> ليفتح آفاق التواصل عبر المسافات الطويلة، وهو النظير الأول للإنترنت في عصرنا الحالي. كذلك أسهم اكتشاف الكهرباء وتطبيقاتها في إضاءة المدن وتشغيل الآلات على نطاق واسع.</p>
+      <p>إن أثر هذه الاختراعات لا يزال ماثلاً حتى اليوم؛ فالمحركات الحديثة في السيارات والطائرات ما هي إلا تطور للمحرك البخاري، والاتصالات الرقمية تنبع جذورها من التلغراف، والمصانع الحديثة تقوم على نفس مبادئ الأتمتة التي أرستها الثورة الصناعية. لذا فإن دراسة هذه الثورة ضرورة لفهم الحاضر والتخطيط للمستقبل.</p>`,
+      simple: `<p>الثورة الصناعية هي فترة تاريخية مهمة جداً بدأت في بريطانيا منذ حوالي 250 سنة. في هذه الفترة اخترع الناس آلات جديدة غيّرت الحياة كلها.</p>
+      <p>أهم الاختراعات: <strong>المحرك البخاري</strong> (يشبه محرك السيارة اليوم) - <strong>القطار البخاري</strong> (أول وسيلة نقل سريعة) - <strong>التلغراف</strong> (أول وسيلة اتصال عن بُعد مثل الهاتف).</p>
+      <p>هذه الاختراعات مازلنا نستخدمها بشكل متطور: القطار أصبح مترو، التلغراف أصبح إنترنت، والمصانع أصبحت مؤتمتة بالكامل.</p>`,
+      advanced: `<p>تمثّل الثورة الصناعية (1760-1840م) نقطة تحوّل كوني في البنية الاقتصادية والاجتماعية للحضارة الإنسانية. عبر تحليل ديناميكيات التحول من الاقتصاد الزراعي إلى الاقتصاد الصناعي، يمكن استجلاء العلاقة البنيوية بين الابتكار التكنولوجي وإعادة تشكيل المنظومة الاجتماعية.</p>
+      <p>من الناحية التحليلية، أفضى تطوير <strong>ماكينة الطرد المركزي (Centrifugal Governor)</strong> من قِبل واط إلى وضع أسس نظرية التحكم التلقائي (Cybernetics)، في حين أسهمت المنسجة الجاكارية ذات البطاقات المثقبة في صياغة المبادئ الأولى للبرمجة الحديثة. تكشف هذه الخيوط التاريخية عن استمرارية تطورية عميقة بين ثورات تكنولوجية تبدو منفصلة ظاهرياً.</p>`
+    },
+    questions: [
+      {
+        text: "بدأت الثورة الصناعية في أي دولة؟",
+        type: "فهم",
+        options: ["فرنسا", "ألمانيا", "بريطانيا", "الولايات المتحدة"],
+        correct: 2,
+        feedback: "صحيح! بدأت الثورة الصناعية في بريطانيا في القرن الثامن عشر الميلادي.",
+        hint: "فكّر في الدولة التي كانت رائدة في الصناعة والتكنولوجيا في القرن 18."
+      },
+      {
+        text: "من اخترع المحرك البخاري الذي أشعل فتيل الثورة الصناعية؟",
+        type: "فهم",
+        options: ["توماس إديسون", "جيمس واط", "رايت برذرز", "نيكولا تيسلا"],
+        correct: 1,
+        feedback: "صحيح! جيمس واط طوّر المحرك البخاري الذي أحدث تحولاً صناعياً كبيراً.",
+        hint: "اسمه جيمس و... ويُعدّ رمزاً للقوة (الواط وحدة قياس القدرة)."
+      },
+      {
+        text: "ما الاختراع الذي يُعدّ النظير الأول للإنترنت في عصر الثورة الصناعية؟",
+        type: "تطبيق",
+        options: ["المحرك البخاري", "التلغراف", "المنسجة الميكانيكية", "القاطرة البخارية"],
+        correct: 1,
+        feedback: "صحيح! التلغراف أتاح التواصل عبر المسافات الطويلة وهو جذر الاتصالات الحديثة.",
+        hint: "أي اختراع كان يُرسل رسائل عبر المسافات البعيدة؟"
+      },
+      {
+        text: "ما القطاع الذي شهد أكبر تحول بسبب الثورة الصناعية؟",
+        type: "تحليل",
+        options: ["الزراعة فقط", "الرياضة", "الصناعة والتجارة والنقل", "الفنون"],
+        correct: 2,
+        feedback: "صحيح! الثورة الصناعية أثّرت في الصناعة والتجارة والنقل بشكل متكامل.",
+        hint: "فكّر في الجوانب الاقتصادية الرئيسية التي تغيّرت."
+      },
+      {
+        text: "سيناريو: طالب يدرس تاريخ الحاسوب ووجد أن بطاقات البرمجة الأولى أُستخدمت في آلة نسيج قديمة. ماذا يستنتج؟",
+        type: "سيناريو",
+        options: [
+          "الثورة الصناعية لا علاقة لها بالتكنولوجيا الحديثة",
+          "الثورة الصناعية وضعت بذور الحوسبة الحديثة",
+          "الحاسوب اختُرع في القرن 18",
+          "صناعة النسيج أكثر أهمية من الحوسبة"
+        ],
+        correct: 1,
+        feedback: "ممتاز! الربط بين تاريخ صناعة النسيج وأصول البرمجة يُظهر الاستمرارية التكنولوجية.",
+        hint: "كيف تتصل آلات نسيج القرن 18 بعالم البرمجة اليوم؟"
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "المفردات والمصطلحات الاجتماعية",
+    topic: "تحديد معاني الكلمات والعبارات في السياقات السياسية والاجتماعية والاقتصادية",
+    icon: "📖",
+    color: "#6a1b9a",
+    outcome: "يحدد معاني الكلمات والعبارات كما هي واردة في نص بما في ذلك المفردات المستخدمة في وصف الجوانب السياسية أو الاجتماعية أو الاقتصادية",
+    level: "فهم مفاهيمي",
+    content: {
+      normal: `<p>إن القدرة على فهم <span class="keyword">المفردات المتخصصة</span> في الدراسات الاجتماعية تُعدّ ركيزة أساسية لبناء فهم عميق للمحتوى. وتتنوع هذه المفردات لتشمل ثلاثة محاور رئيسية: السياسي، والاجتماعي، والاقتصادي.</p>
+      <p>على الصعيد <span class="keyword">السياسي</span>، تشمل المفردات مصطلحات كـ"الحوكمة" و"السيادة" و"الدستور" و"الفيدرالية" و"الديمقراطية". وتشير "الحوكمة" إلى أسلوب إدارة شؤون الدولة بشفافية ومساءلة، في حين تعني "السيادة" السلطة العليا للدولة على أراضيها.</p>
+      <p>أما المفردات <span class="keyword">الاجتماعية</span>، فتتضمن مصطلحات كـ"التنوع الثقافي" و"التماسك الاجتماعي" و"الهوية الوطنية" و"المواطنة الفاعلة". ويُقصد بـ"التماسك الاجتماعي" درجة الترابط والانسجام بين أفراد المجتمع الواحد نحو تحقيق أهداف مشتركة.</p>
+      <p>وعلى صعيد المفردات <span class="keyword">الاقتصادية</span>، تبرز مصطلحات كـ"الناتج المحلي الإجمالي" و"التنويع الاقتصادي" و"الاستدامة" و"الاستثمار الأجنبي المباشر". ويُشير "التنويع الاقتصادي" إلى سياسة التحوّل من الاعتماد على مصدر دخل واحد كالنفط إلى مصادر متعددة.</p>
+      <p>إن إتقان هذه المصطلحات يُمكّن الطالب من قراءة النصوص الأكاديمية والوثائق الرسمية بصورة دقيقة، ويُعزز قدرته على التحليل والاستنتاج في مادة الدراسات الاجتماعية.</p>`,
+      simple: `<p>في الدراسات الاجتماعية هناك كلمات صعبة نحتاج نعرف معناها:</p>
+      <ul>
+        <li><strong>حوكمة:</strong> طريقة إدارة الدولة بنظام وعدل</li>
+        <li><strong>سيادة:</strong> سلطة الدولة على أرضها</li>
+        <li><strong>تنوع ثقافي:</strong> وجود ثقافات مختلفة في نفس المكان</li>
+        <li><strong>ناتج محلي إجمالي:</strong> مجموع ما تنتجه الدولة من بضائع وخدمات</li>
+        <li><strong>تنويع اقتصادي:</strong> عدم الاعتماد على مصدر دخل واحد</li>
+      </ul>
+      <p>معرفة هذه الكلمات تساعدك على فهم الأخبار والكتب الدراسية بسهولة.</p>`,
+      advanced: `<p>تنطوي قراءة النصوص الاجتماعية-السياسية على ما يُسمّى في اللسانيات التطبيقية بـ"التلاؤم التداولي" (Pragmatic Accommodation)، أي القدرة على استنباط معنى المصطلح من السياق الدلالي دون الرجوع إلى تعريف معجمي صريح.</p>
+      <p>فحين نحلّل مصطلحاً كـ"الريع الاقتصادي" (Economic Rent) في سياق دول الخليج، يتجاوز معناه الدلالة المعجمية البسيطة ليصف نظاماً كاملاً من توزيع الثروة النفطية على المواطنين. كذلك، فإن "المجتمع المدني" (Civil Society) لا يعني مجرد "المجتمع البعيد عن العسكر"، بل يُشير إلى منظومة المنظمات التطوعية المستقلة عن الدولة والسوق معاً.</p>`
+    },
+    questions: [
+      {
+        text: "ماذا يعني مصطلح 'الحوكمة' في السياق السياسي؟",
+        type: "فهم",
+        options: [
+          "بناء المنشآت الحكومية",
+          "أسلوب إدارة شؤون الدولة بشفافية ومساءلة",
+          "جمع الضرائب من المواطنين",
+          "تشكيل الجيش الوطني"
+        ],
+        correct: 1,
+        feedback: "صحيح! الحوكمة تعني إدارة الدولة بأسلوب شفاف وخاضع للمساءلة.",
+        hint: "فكّر في كلمة 'حكم' وكيف تُدار شؤون الدولة بنزاهة."
+      },
+      {
+        text: "ما المقصود بـ'التنويع الاقتصادي' في الدراسات الاجتماعية؟",
+        type: "تطبيق",
+        options: [
+          "الاعتماد الكلي على النفط",
+          "استيراد جميع السلع من الخارج",
+          "التحوّل من مصدر دخل واحد إلى مصادر متعددة",
+          "رفع الضرائب على الشركات"
+        ],
+        correct: 2,
+        feedback: "ممتاز! التنويع الاقتصادي يعني عدم الاعتماد على مصدر واحد كالنفط فقط.",
+        hint: "دولة الإمارات مثال على ذلك: سياحة + تجارة + صناعة + نفط."
+      },
+      {
+        text: "في نص مكتوب: 'تتمتع الدولة بالسيادة الكاملة على أراضيها' - ما معنى 'السيادة' هنا؟",
+        type: "استنتاج",
+        options: [
+          "الثروة الاقتصادية",
+          "عدد السكان",
+          "السلطة العليا للدولة على أرضها",
+          "الموقع الجغرافي"
+        ],
+        correct: 2,
+        feedback: "صحيح! السيادة تعني أن للدولة السلطة الكاملة وغير المشاركة على أراضيها وشعبها.",
+        hint: "ما الذي يجعل الدولة مستقلة ولها قراراتها الخاصة؟"
+      },
+      {
+        text: "أي من المصطلحات التالية يُعبّر عن المحور الاجتماعي دون الاقتصادي؟",
+        type: "تحليل",
+        options: ["الناتج المحلي الإجمالي", "الاستثمار الأجنبي", "التماسك الاجتماعي", "التضخم الاقتصادي"],
+        correct: 2,
+        feedback: "صحيح! التماسك الاجتماعي يصف العلاقات بين أفراد المجتمع وهو مصطلح اجتماعي بحت.",
+        hint: "أي مصطلح يتحدث عن الناس وعلاقاتهم لا عن الأموال؟"
+      },
+      {
+        text: "سيناريو: قرأ طالب جملة 'تسعى الدولة لتحقيق التنمية المستدامة'. ما أقرب معنى لـ'المستدامة'؟",
+        type: "سيناريو",
+        options: [
+          "السريعة والفورية",
+          "التي تلبّي احتياجات الحاضر دون الإضرار بالمستقبل",
+          "المعتمدة على النفط فقط",
+          "الباهظة التكاليف"
+        ],
+        correct: 1,
+        feedback: "ممتاز! الاستدامة تعني تحقيق التطور بطريقة توازن بين احتياجات اليوم وحقوق الأجيال القادمة.",
+        hint: "فكّر: ماذا يعني 'مستدام' في اللغة؟ أي شيء يستمر لفترة طويلة."
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "المدن الذكية والابتكار الريادي",
+    topic: "مهارات الابتكار والريادة في العمل وتطور المدن الذكية",
+    icon: "🏙️",
+    color: "#00695c",
+    outcome: "يستكشف مهارات الابتكار والريادة في العمل ضمن سياق تطور المدن الذكية",
+    level: "تطبيق",
+    content: {
+      normal: `<p>تُعدّ <span class="keyword">المدن الذكية</span> (Smart Cities) نموذجاً متطوراً للتخطيط الحضري يستخدم التكنولوجيا الرقمية والبيانات الضخمة لتحسين جودة الحياة وتعزيز الكفاءة في الخدمات العامة. وتعتمد هذه المدن على شبكة متكاملة من أجهزة الاستشعار والذكاء الاصطناعي وإنترنت الأشياء لإدارة حركة المرور والطاقة والمياه والصحة والتعليم.</p>
+      <p>في سياق <span class="keyword">الابتكار والريادة</span>، تتشكّل المدن الذكية كبيئة خصبة لنمو الأفكار الجديدة؛ إذ توفّر البنية التحتية التقنية اللازمة، وتُهيّئ مناخاً يجذب المبتكرين ورجال الأعمال. فالريادي في هذا السياق ليس مجرد صاحب عمل، بل هو شخص يرى المشكلة ويحوّلها إلى فرصة عبر حلول تقنية مبتكرة.</p>
+      <p>تشمل مهارات الابتكار في بيئة المدن الذكية: <span class="keyword">التفكير التصميمي</span> (Design Thinking) الذي يضع الإنسان في مركز الحل، و<span class="keyword">المرونة الإبداعية</span> للتكيّف مع المتغيرات السريعة، و<span class="keyword">التعلّم المستمر</span> الذي يجعل الريادي دائماً في صدارة التطور التكنولوجي.</p>
+      <p>مثال ذلك: تحوّلت دبي إلى مدينة ذكية عالمية من خلال تطبيقات الحكومة الذكية، وخدمات مترو الأنفاق الآلي، ونظام إدارة المرور الذكي، وتطبيقات الصحة الرقمية. كل هذه المنظومة خُلقت من أفكار رياديّة مبتكرة استطاعت استثمار التكنولوجيا لخدمة الإنسان.</p>`,
+      simple: `<p><strong>المدينة الذكية</strong> هي مدينة تستخدم التكنولوجيا لتسهيل الحياة اليومية.</p>
+      <p>أمثلة من حولنا: إشارات المرور الذكية التي تتغير حسب الازدحام، تطبيق دبي NOW للخدمات الحكومية، سيارات بدون سائق في بعض المناطق.</p>
+      <p><strong>الابتكار</strong> = تحويل مشكلة إلى فرصة. <strong>الريادة</strong> = البدء في مشروع جديد بجرأة وثقة.</p>
+      <p>المهارات المطلوبة: الإبداع + حل المشكلات + التعلم المستمر + القيادة.</p>`,
+      advanced: `<p>من منظور اقتصاد المعرفة (Knowledge Economy)، تمثّل المدن الذكية تجسيداً مادياً لمفهوم "النظام الابتكاري الوطني" (National Innovation System) الذي صاغه كريستوفر فريمان. تتقاطع في هذا النظام ثلاثة ركائز: بيئة تشريعية محفّزة، وبنية تحتية رقمية متكاملة، ورأس مال بشري مؤهّل.</p>
+      <p>يُضاف إلى ذلك مفهوم "التعطيل الإبداعي" (Creative Disruption) الذي صاغه شومبيتر، والذي يصف كيف أن الابتكارات الجذرية تُحدث قطيعة مع النماذج القائمة وتُعيد رسم خارطة الصناعة بالكامل. والأمثلة على ذلك واضحة: أوبر أعادت تعريف النقل، وإيرباي أعادت تعريف الإقامة، وهي جميعاً منتجات بيئات ذكية محفّزة للإبداع.</p>`
+    },
+    questions: [
+      {
+        text: "ما التعريف الأدق لـ'المدينة الذكية'؟",
+        type: "فهم",
+        options: [
+          "مدينة كبيرة السكان",
+          "مدينة غنية اقتصادياً",
+          "مدينة تستخدم التكنولوجيا الرقمية لتحسين الخدمات وجودة الحياة",
+          "مدينة ذات معمار حديث"
+        ],
+        correct: 2,
+        feedback: "صحيح! المدينة الذكية تعتمد التكنولوجيا والبيانات لتطوير خدماتها وإدارة مواردها.",
+        hint: "التعريف يركّز على استخدام التقنية لخدمة الإنسان."
+      },
+      {
+        text: "ما الفرق بين 'الابتكار' و'الريادة'؟",
+        type: "تحليل",
+        options: [
+          "لا فرق بينهما",
+          "الابتكار إنتاج أفكار جديدة، الريادة تحويل الأفكار إلى مشاريع ناجحة",
+          "الريادة للكبار فقط، الابتكار للأطفال",
+          "الابتكار للصناعة، الريادة للزراعة"
+        ],
+        correct: 1,
+        feedback: "ممتاز! الابتكار هو الفكرة الجديدة، والريادة هي تحويل هذه الفكرة إلى واقع ومشروع ناجح.",
+        hint: "الابتكار = فكرة، الريادة = تنفيذ الفكرة في السوق."
+      },
+      {
+        text: "أي من التالي مثال على تطبيق مفهوم المدينة الذكية في دبي؟",
+        type: "تطبيق",
+        options: [
+          "استخدام الورق في المعاملات الحكومية",
+          "تطبيق الحكومة الذكية وخدمات المترو الآلي",
+          "الاعتماد على الوقود الأحفوري فقط",
+          "إلغاء وسائل النقل العام"
+        ],
+        correct: 1,
+        feedback: "صحيح! دبي طبّقت مفاهيم المدن الذكية عبر الحكومة الرقمية والمترو الذكي وغيرها.",
+        hint: "دبي من أبرز المدن الذكية عالمياً. ما الأمثلة التي تراها يومياً؟"
+      },
+      {
+        text: "ما 'التفكير التصميمي' وما علاقته بالمدن الذكية؟",
+        type: "استنتاج",
+        options: [
+          "نوع من الرسم الهندسي للمباني",
+          "أسلوب حل مشكلات يضع الإنسان في المركز",
+          "برنامج حاسوبي للتصميم المعماري",
+          "طريقة لتصميم الملابس"
+        ],
+        correct: 1,
+        feedback: "صحيح! التفكير التصميمي منهجية لحل المشكلات تبدأ بفهم احتياجات الإنسان ثم ابتكار الحلول.",
+        hint: "التصميم هنا ليس رسماً، بل طريقة تفكير لفهم المشكلة من منظور المستخدم."
+      },
+      {
+        text: "سيناريو: طالب يريد تطوير تطبيق لحل مشكلة ازدحام المدارس. أي مهارات ريادية يحتاجها؟",
+        type: "سيناريو",
+        options: [
+          "الحفظ والتكرار فقط",
+          "التفكير الإبداعي وحل المشكلات والتعلم التقني المستمر",
+          "المهارات الرياضية البحتة",
+          "الحضور للمدرسة يومياً فقط"
+        ],
+        correct: 1,
+        feedback: "ممتاز! الطالب الريادي يحتاج: رؤية المشكلة + التفكير الإبداعي + المهارة التقنية + المثابرة.",
+        hint: "أي مجموعة مهارات تجمع بين الفكرة والتنفيذ والتقنية؟"
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "الفيدرالية الإماراتية",
+    topic: "تتبع مراحل تطور الفكر الاتحادي لدولة الإمارات العربية المتحدة",
+    icon: "🇦🇪",
+    color: "#b71c1c",
+    outcome: "يتتبع المراحل التي مرّ بها الفكر الاتحادي لدولة الإمارات العربية المتحدة",
+    level: "تحليل وربط",
+    content: {
+      normal: `<p>يُعدّ قيام <span class="keyword">دولة الإمارات العربية المتحدة</span> في الثاني من ديسمبر 1971م تجربةً فريدة في التاريخ العربي المعاصر، إذ استطاعت إمارات متعددة أن تتوحّد وتكوّن دولة اتحادية راسخة بقيادة حكيمة ورؤية ثاقبة.</p>
+      <p>مرّ <span class="keyword">الفكر الاتحادي</span> بمراحل متعددة: تبدأ بمرحلة ما قبل الاستقلال، حين كانت الإمارات تحت الحماية البريطانية، وشهدت محادثات أولية لتوحيد الكيانات السياسية في منطقة الخليج. ثم جاءت مرحلة التفاوض والاتفاق (1968-1971م) التي شهدت محاولة توحيد تسع إمارات، غير أن انضمت في نهايتها ستّ إمارات فقط، لتنضم الشارقة والفجيرة وبقية الإمارات لاحقاً.</p>
+      <p>وفي <span class="keyword">مرحلة التأسيس</span> (1971م)، أعلن المغفور له الشيخ زايد بن سلطان آل نهيان والشيخ راشد بن سعيد آل مكتوم قيام الدولة الاتحادية التي تُعدّ إنجازاً حضارياً استثنائياً. وقد تكوّنت الدولة على أساس دستور مؤقت تحوّل لاحقاً إلى دستور دائم في 1996م.</p>
+      <p>تستند الفيدرالية الإماراتية على مبدأ <span class="keyword">الوحدة في التنوع</span>؛ إذ تحتفظ كل إمارة بهويتها وخصوصيتها، بينما تشترك في المؤسسات الاتحادية المركزية كالمجلس الأعلى للاتحاد والمجلس الوطني الاتحادي.</p>`,
+      simple: `<p>دولة الإمارات اتحاد من 7 إمارات تأسست في 2 ديسمبر 1971م.</p>
+      <p><strong>مراحل التأسيس:</strong></p>
+      <ul>
+        <li>قبل 1971: كل إمارة مستقلة تحت الحماية البريطانية</li>
+        <li>1968-1971: محادثات الاتحاد بين الإمارات</li>
+        <li>2 ديسمبر 1971: إعلان قيام الدولة الاتحادية</li>
+        <li>1996: تحويل الدستور من مؤقت إلى دائم</li>
+      </ul>
+      <p>الإمارات السبع: أبوظبي + دبي + الشارقة + عجمان + أم القيوين + رأس الخيمة + الفجيرة.</p>`,
+      advanced: `<p>تُمثّل الفيدرالية الإماراتية نموذجاً تحليلياً فريداً في نظرية الدولة (Theory of State)، إذ جمعت بين مفهومي "الاتحاد الكونفدرالي" (Confederation) و"الاتحاد الفيدرالي" (Federation) في صيغة هجينة ذات خصوصية خليجية.</p>
+      <p>يمكن تحليل الفكر الاتحادي الإماراتي من خلال مدرسة النيوفونكشناليزم (Neo-Functionalism) التي طوّرها إيرنست هاس، والتي ترى أن التعاون في قطاع ما (كالأمن والاقتصاد) يُولّد ضغطاً تلقائياً نحو التعاون في قطاعات أخرى، وهو ما ينطبق تماماً على مسيرة الاتحاد الإماراتي الذي بدأ بالتنسيق الأمني ليتطور إلى اندماج سياسي-اقتصادي-اجتماعي كامل.</p>`
+    },
+    questions: [
+      {
+        text: "في أي تاريخ أُعلن قيام دولة الإمارات العربية المتحدة؟",
+        type: "فهم",
+        options: ["1 يناير 1970", "2 ديسمبر 1971", "15 أغسطس 1972", "2 فبراير 1968"],
+        correct: 1,
+        feedback: "صحيح! تأسست دولة الإمارات في الثاني من ديسمبر 1971م، وهو اليوم الوطني.",
+        hint: "اليوم الوطني الإماراتي يُحتفل به في الثاني من ديسمبر."
+      },
+      {
+        text: "من قاد مسيرة التأسيس وكان من الركائز الأساسية لقيام الاتحاد؟",
+        type: "فهم",
+        options: [
+          "الشيخ صقر بن محمد القاسمي",
+          "الشيخ زايد بن سلطان آل نهيان والشيخ راشد بن سعيد آل مكتوم",
+          "الشيخ أحمد بن راشد",
+          "الشيخ حمدان بن زايد"
+        ],
+        correct: 1,
+        feedback: "صحيح! الشيخ زايد والشيخ راشد كانا الركيزتين الأساسيتين لتأسيس الدولة الاتحادية.",
+        hint: "حاكم أبوظبي وحاكم دبي آنذاك."
+      },
+      {
+        text: "ما الذي يعني 'الوحدة في التنوع' في السياق الإماراتي؟",
+        type: "استنتاج",
+        options: [
+          "توحيد جميع الثقافات والتقاليد في نمط واحد",
+          "احتفاظ كل إمارة بهويتها مع المشاركة في المؤسسات الاتحادية المشتركة",
+          "إلغاء خصوصية الإمارات",
+          "منع الانتقال بين الإمارات"
+        ],
+        correct: 1,
+        feedback: "ممتاز! الإمارات نموذج حي على أن التنوع لا يتعارض مع الوحدة بل يُثريها.",
+        hint: "كل إمارة لها حاكمها وخصوصيتها، لكنها تشترك في دولة واحدة."
+      },
+      {
+        text: "في أي سنة تحوّل الدستور الإماراتي من مؤقت إلى دائم؟",
+        type: "تطبيق",
+        options: ["1980م", "1990م", "1996م", "2000م"],
+        correct: 2,
+        feedback: "صحيح! في عام 1996م أصبح الدستور دائماً بدلاً من مؤقت، مما عزّز استقرار الدولة.",
+        hint: "بعد 25 سنة تقريباً من التأسيس."
+      },
+      {
+        text: "سيناريو: طالب يقارن بين الاتحاد الإماراتي والاتحاد الأوروبي. ما أبرز فارق في التجربتين؟",
+        type: "سيناريو",
+        options: [
+          "الإمارات أكبر مساحةً من أوروبا",
+          "الاتحاد الإماراتي يجمع دولاً متعددة، أما الأوروبي فيجمع مدناً",
+          "الاتحاد الإماراتي قائم على هوية ثقافية وتاريخية مشتركة، بينما الأوروبي يجمع ثقافات مختلفة اقتصادياً",
+          "الاتحادان متطابقان تماماً"
+        ],
+        correct: 2,
+        feedback: "ممتاز! الإمارات توحّدت على أساس هوية عربية وإسلامية مشتركة، بينما الاتحاد الأوروبي يركّز على التكامل الاقتصادي بين ثقافات متباينة.",
+        hint: "فكّر في الأساس الذي بُني عليه كل اتحاد."
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "الاتجاهات المستقبلية للطاقة في آسيا",
+    topic: "استراتيجيات الطاقة المتغيرة وديناميكياتها في آسيا والاتجاهات المستقبلية",
+    icon: "⚡",
+    color: "#e65100",
+    outcome: "يشرح المفاهيم والمصطلحات الواردة في الرؤية لكل درس ويستكشف استراتيجيات الطاقة المتغيرة",
+    level: "تقييم وإبداع",
+    content: {
+      normal: `<p>تشهد منطقة <span class="keyword">آسيا</span> تحولات جوهرية في منظومة الطاقة، تدفعها ثلاثة عوامل رئيسية: التزايد السكاني الهائل، والنمو الاقتصادي المتسارع، والضغوط البيئية المتصاعدة من تغيّر المناخ. وتتوزع هذه التحولات على محورين: التحوّل نحو <span class="keyword">مصادر الطاقة المتجددة</span>، وتطوير أنظمة الطاقة الذكية.</p>
+      <p>تُعدّ الصين المحرّك الأول للطاقة في آسيا، إذ تقود العالم في إنتاج الألواح الشمسية وتوربينات الرياح. في المقابل، تُراهن الهند على ضخ استثمارات ضخمة في الطاقة الشمسية بهدف الوصول إلى 500 جيجاواط من الطاقة المتجددة بحلول 2030م. أما دول الخليج، ومنها الإمارات، فتسعى للتوازن بين استمرارية صادرات النفط وبناء اقتصاد ما بعد النفط.</p>
+      <p>من أبرز <span class="keyword">الاتجاهات المستقبلية</span>: تطوير الهيدروجين الأخضر كبديل نظيف للوقود الأحفوري، والاستثمار في تقنيات <span class="keyword">التخزين الذكي للطاقة</span> كالبطاريات الجيل الجديد، وإنشاء شبكات كهرباء عابرة للقارات تُوزّع الطاقة المتجددة حيثما تولّدت.</p>
+      <p>وعلى صعيد دولة الإمارات، تتجلّى استراتيجية الطاقة في مشاريع كـ<span class="keyword">محطة براكة للطاقة النووية</span> ومشروع <span class="keyword">مصدر</span> للطاقة المتجددة، وهي نماذج تجسّد الرؤية المستقبلية لدولة تُحوّل ثروتها النفطية إلى اقتصاد معرفي مستدام.</p>`,
+      simple: `<p>الطاقة في آسيا تتغيّر بسرعة كبيرة. لماذا؟ لأن:</p>
+      <ul>
+        <li>عدد السكان كبير جداً</li>
+        <li>الاقتصادات تنمو بسرعة</li>
+        <li>التلوث البيئي مشكلة كبيرة</li>
+      </ul>
+      <p><strong>الحلول الجديدة:</strong></p>
+      <ul>
+        <li>الطاقة الشمسية (الصين والهند رائدتان)</li>
+        <li>طاقة الرياح</li>
+        <li>الهيدروجين الأخضر (وقود المستقبل)</li>
+        <li>الطاقة النووية (مثل محطة براكة في الإمارات)</li>
+      </ul>`,
+      advanced: `<p>في إطار نظرية الانتقال الطاقوي (Energy Transition Theory)، تخضع آسيا لما يُسمّى "المعضلة المزدوجة" (Double Dilemma): التوفيق بين متطلبات التنمية الاقتصادية المتسارعة من جهة، والالتزامات المناخية الدولية المتزايدة من جهة أخرى.</p>
+      <p>وتكشف الدراسات الاقتصادية أن "منحنى كوزنتس البيئي" (Environmental Kuznets Curve) تتمظهر نسخة مُعقّدة منه في الحالة الآسيوية؛ إذ يقترن النمو الاقتصادي في مراحله الأولى بارتفاع الانبعاثات، قبل أن تبدأ الدول الغنية كالصين واليابان وكوريا باتخاذ مسار التحوّل نحو الطاقة النظيفة.</p>`
+    },
+    questions: [
+      {
+        text: "ما أبرز دوافع التحول في منظومة الطاقة في آسيا؟",
+        type: "فهم",
+        options: [
+          "الرغبة في إيقاف النمو الاقتصادي",
+          "التزايد السكاني والنمو الاقتصادي والضغوط البيئية",
+          "الانخفاض في أسعار النفط فقط",
+          "السياحة الآسيوية"
+        ],
+        correct: 1,
+        feedback: "صحيح! الدوافع الثلاثة الكبرى هي: النمو السكاني والاقتصادي والضغوط البيئية.",
+        hint: "ثلاثة عوامل: كم الناس + كم الاقتصاد + ماذا يحدث للبيئة."
+      },
+      {
+        text: "أي دولة آسيوية تقود العالم في إنتاج الألواح الشمسية وتوربينات الرياح؟",
+        type: "فهم",
+        options: ["اليابان", "كوريا الجنوبية", "الهند", "الصين"],
+        correct: 3,
+        feedback: "صحيح! الصين هي القائد العالمي في تصنيع وتركيب تقنيات الطاقة المتجددة.",
+        hint: "البلد الأكبر عدداً بالسكان في آسيا."
+      },
+      {
+        text: "ما 'الهيدروجين الأخضر' ولماذا يُعدّ مستقبل الطاقة؟",
+        type: "تطبيق",
+        options: [
+          "نوع من البنزين الأخضر اللون",
+          "وقود نظيف يُنتج من الماء بالطاقة المتجددة ولا يُصدر انبعاثات ضارة",
+          "نوع من الغاز الطبيعي",
+          "مادة كيميائية للتبريد"
+        ],
+        correct: 1,
+        feedback: "ممتاز! الهيدروجين الأخضر وقود المستقبل لأنه نظيف تماماً ويُنتج بالطاقة المتجددة.",
+        hint: "الهيدروجين موجود في الماء (H₂O). ماذا يحدث لو فصلناه بطاقة شمسية؟"
+      },
+      {
+        text: "ما المشروع الإماراتي الذي يُجسّد التحوّل نحو الطاقة النووية النظيفة؟",
+        type: "تطبيق",
+        options: ["مشروع الريم", "محطة براكة للطاقة النووية", "مشروع صفوان", "محطة جبل علي"],
+        correct: 1,
+        feedback: "صحيح! محطة براكة أول محطة نووية في العالم العربي وتُعدّ إنجازاً إماراتياً استثنائياً.",
+        hint: "اسم المحطة يبدأ بـ'بر...' وهي في أبوظبي."
+      },
+      {
+        text: "سيناريو: قررت دولة آسيوية تحويل 60% من طاقتها إلى شمسية. ما التحدي الأكبر الذي ستواجهه؟",
+        type: "سيناريو",
+        options: [
+          "قلة أشعة الشمس في آسيا",
+          "تخزين الطاقة الشمسية وقت الليل أو الغيوم",
+          "ارتفاع درجة الحرارة بسبب الألواح",
+          "منع الطائرات من التحليق"
+        ],
+        correct: 1,
+        feedback: "ممتاز! أكبر تحدي للطاقة الشمسية هو التخزين: كيف نستخدم الطاقة ليلاً أو في الأيام الغائمة؟",
+        hint: "الشمس لا تسطع دائماً. ما الذي يحدث بعد الغروب؟"
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════
+//  STATE MANAGEMENT
+// ═══════════════════════════════════════════════
+let STATE = {
+  student: { name: '', class: '', id: Date.now() },
+  currentUnit: 0,
+  currentQuestion: 0,
+  answers: {},
+  unitScores: {},
+  difficulty: 'normal',
+  completed: false,
+  started: false
+};
+
+function saveState() {
+  try { localStorage.setItem('lms_state', JSON.stringify(STATE)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('lms_state');
+    if (s) STATE = { ...STATE, ...JSON.parse(s) };
+  } catch(e) {}
+}
+
+function getStudents() {
+  try {
+    return JSON.parse(localStorage.getItem('lms_students') || '[]');
+  } catch(e) { return []; }
+}
+
+function saveStudent() {
+  try {
+    const students = getStudents();
+    const existing = students.findIndex(s => s.id === STATE.student.id);
+    const record = {
+      id: STATE.student.id,
+      name: STATE.student.name,
+      class: STATE.student.class,
+      unitScores: STATE.unitScores,
+      totalScore: getTotalScore(),
+      completed: STATE.completed,
+      date: new Date().toLocaleDateString('ar-AE')
+    };
+    if (existing >= 0) students[existing] = record;
+    else students.push(record);
+    localStorage.setItem('lms_students', JSON.stringify(students));
+  } catch(e) {}
+}
+
+function getTotalScore() {
+  try {
+    let total = 0;
+    Object.values(STATE.unitScores).forEach(s => { total += (s || 0); });
+    return Math.round(total);
+  } catch(e) { return 0; }
+}
+
+function getUnitScore(unitId) {
+  try {
+    return STATE.unitScores[unitId] || 0;
+  } catch(e) { return 0; }
+}
+
+function getAllAnswers(unitId) {
+  try {
+    return STATE.answers[unitId] || {};
+  } catch(e) { return {}; }
+}
+
+function setAdaptiveDifficulty(score) {
+  try {
+    if (score >= 80) STATE.difficulty = 'advanced';
+    else if (score >= 50) STATE.difficulty = 'normal';
+    else STATE.difficulty = 'simple';
+  } catch(e) { STATE.difficulty = 'normal'; }
+}
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+function showScreen(id) {
+  try {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id + 'Screen');
+    if (el) el.classList.add('active');
+  } catch(e) {}
+}
+
+function safeSwitch(tab) {
+  try {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    event && event.target && event.target.classList.add('active');
+    switch(tab) {
+      case 'home': renderHome(); showScreen('home'); break;
+      case 'units': renderUnits(); showScreen('units'); break;
+      case 'results': renderResults(); showScreen('results'); break;
+      case 'certificate': renderCertificate(); showScreen('certificate'); break;
+      case 'teacher': renderTeacher(); showScreen('teacher'); break;
+    }
+  } catch(e) { console.error('Navigation error:', e); }
+}
+
+// ═══════════════════════════════════════════════
+//  HOME SCREEN
+// ═══════════════════════════════════════════════
+function renderHome() {
+  try {
+    const el = document.getElementById('homeScreen');
+    if (!el) return;
+    if (!STATE.started) {
+      el.innerHTML = `
+        <div class="login-box">
+          <div class="icon">🎓</div>
+          <h2>مرحباً بك في نظام التعلم الذاتي</h2>
+          <p>الدراسات الاجتماعية | الصف العاشر | الفصل الثالث 2025-2026</p>
+          <input class="input-field" id="studentName" placeholder="اكتب اسمك الكامل هنا" type="text">
+          <input class="input-field" id="studentClass" placeholder="اكتب شعبتك (مثال: 10/أ)" type="text">
+          <button class="btn btn-primary" style="width:100%" onclick="startLearning()">🚀 ابدأ رحلة التعلم</button>
+        </div>`;
+    } else {
+      const total = getTotalScore();
+      const done = Object.keys(STATE.unitScores).length;
+      el.innerHTML = `
+        <div class="card" style="text-align:center;margin-bottom:15px;">
+          <div style="font-size:2.5em;margin-bottom:8px;">👋</div>
+          <h2>أهلاً، ${STATE.student.name}</h2>
+          <p style="color:#777;margin-top:5px;">الشعبة: ${STATE.student.class} | التقدم: ${done}/5 وحدات</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-val">${done}</div><div class="stat-lbl">وحدات مكتملة</div></div>
+          <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-lbl">الدرجة الإجمالية</div></div>
+          <div class="stat-card"><div class="stat-val">${getLevel(total).icon}</div><div class="stat-lbl">${getLevel(total).label}</div></div>
+          <div class="stat-card"><div class="stat-val">${STATE.difficulty === 'advanced' ? '🔥' : STATE.difficulty === 'simple' ? '🌱' : '⭐'}</div><div class="stat-lbl">المستوى التكيّفي</div></div>
+        </div>
+        <div class="card">
+          <h3>📈 تقدمك في الوحدات</h3>
+          ${UNITS_DATA.map(u => `
+            <div style="margin-bottom:15px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+                <span style="font-size:0.9em;font-weight:600;">${u.icon} ${u.title}</span>
+                <span style="font-size:0.85em;color:var(--secondary);font-weight:700;">${getUnitScore(u.id)}/20 درجة</span>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-bar" style="width:${(getUnitScore(u.id)/20)*100}%"></div>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="safeSwitch('units')">📖 الوحدات التعليمية</button>
+          ${done===5 ? `<button class="btn btn-gold" onclick="safeSwitch('certificate')">🏆 شهادتي</button>` : ''}
+          <button class="btn btn-secondary" onclick="resetStudent()">🔄 طالب جديد</button>
+        </div>`;
+    }
+  } catch(e) { console.error('renderHome error:', e); }
+}
+
+function startLearning() {
+  try {
+    const name = document.getElementById('studentName').value.trim();
+    const cls = document.getElementById('studentClass').value.trim();
+    if (!name) { alert('الرجاء إدخال اسمك'); return; }
+    if (!cls) { alert('الرجاء إدخال شعبتك'); return; }
+    STATE.student.name = name;
+    STATE.student.class = cls;
+    STATE.student.id = Date.now();
+    STATE.started = true;
+    saveState();
+    renderHome();
+  } catch(e) { console.error('startLearning error:', e); }
+}
+
+function resetStudent() {
+  try {
+    if (confirm('هل تريد إعادة تعيين بياناتك؟ سيتم حذف تقدمك الحالي.')) {
+      STATE = { student: { name: '', class: '', id: Date.now() }, currentUnit: 0, currentQuestion: 0, answers: {}, unitScores: {}, difficulty: 'normal', completed: false, started: false };
+      saveState();
+      renderHome();
+    }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+//  UNITS SCREEN
+// ═══════════════════════════════════════════════
+function renderUnits() {
+  try {
+    const el = document.getElementById('unitsScreen');
+    if (!el) return;
+    if (!STATE.started) { el.innerHTML = `<div class="alert alert-warning">⚠️ الرجاء تسجيل اسمك أولاً من الصفحة الرئيسية.</div>`; return; }
+    const done = Object.keys(STATE.unitScores);
+    el.innerHTML = `
+      <div class="card">
+        <h2>📚 الوحدات التعليمية الخمس</h2>
+        <p style="color:#777;font-size:0.9em;">كل وحدة تحتوي على محتوى تعليمي + 5 أسئلة تفاعلية = 20 درجة</p>
+      </div>
+      <div class="units-grid">
+        ${UNITS_DATA.map((u, i) => {
+          const isCompleted = done.includes(String(u.id));
+          const isLocked = i > 0 && !done.includes(String(UNITS_DATA[i-1].id));
+          const score = getUnitScore(u.id);
+          return `
+          <div class="unit-card ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}" 
+               onclick="${isLocked ? "alert('أكمل الوحدة السابقة أولاً')" : `openUnit(${u.id})`}">
+            <div class="unit-number" style="color:${u.color}">${u.icon}</div>
+            <div class="unit-title">الوحدة ${u.id}: ${u.title}</div>
+            <div class="unit-desc" style="font-size:0.82em;color:#666;margin-top:5px;">${u.level}</div>
+            <div class="unit-desc" style="font-size:0.8em;margin-top:8px;line-height:1.5;">${u.outcome}</div>
+            <div class="progress-bar-container" style="margin-top:10px;">
+              <div class="progress-bar" style="width:${isCompleted ? 100 : 0}%;background:linear-gradient(90deg,${u.color},${u.color}99)"></div>
+            </div>
+            <span class="unit-status ${isLocked ? 'status-locked' : isCompleted ? 'status-completed' : 'status-available'}">
+              ${isLocked ? '🔒 مغلقة' : isCompleted ? `✅ مكتملة (${score}/20)` : '▶️ متاحة'}
+            </span>
+          </div>`;
+        }).join('')}
+      </div>`;
+  } catch(e) { console.error('renderUnits error:', e); }
+}
+
+function openUnit(unitId) {
+  try {
+    const unit = UNITS_DATA.find(u => u.id === unitId);
+    if (!unit) return;
+    STATE.currentUnit = unitId;
+    STATE.currentQuestion = 0;
+    if (!STATE.answers[unitId]) STATE.answers[unitId] = {};
+    saveState();
+    renderLesson(unit);
+    showScreen('lesson');
+  } catch(e) { console.error('openUnit error:', e); }
+}
+
+// ═══════════════════════════════════════════════
+//  LESSON SCREEN
+// ═══════════════════════════════════════════════
+function renderLesson(unit) {
+  try {
+    const el = document.getElementById('lessonScreen');
+    if (!el) return;
+    const avgScore = Object.values(STATE.unitScores).length > 0 
+      ? Object.values(STATE.unitScores).reduce((a,b) => a+b, 0) / Object.values(STATE.unitScores).length / 20 * 100
+      : 60;
+    setAdaptiveDifficulty(avgScore);
+    const adaptLabel = STATE.difficulty === 'advanced' ? '🔥 مستوى متقدم' : STATE.difficulty === 'simple' ? '🌱 مستوى مبسّط' : '⭐ المستوى الطبيعي';
+    const adaptClass = STATE.difficulty === 'advanced' ? 'adaptive-high' : STATE.difficulty === 'simple' ? 'adaptive-low' : 'adaptive-mid';
+    el.innerHTML = `
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="font-size:2.2em;">${unit.icon}</div>
+          <div>
+            <h2 style="margin:0;">الوحدة ${unit.id}: ${unit.title}</h2>
+            <div style="color:#777;font-size:0.85em;margin-top:3px;">${unit.level} | ${unit.outcome}</div>
+          </div>
+        </div>
+      </div>
+      <div class="adaptive-indicator ${adaptClass}">
+        ${adaptLabel} – النظام اختار مستوى المحتوى المناسب لأدائك
+      </div>
+      <div class="difficulty-tabs">
+        <button class="diff-tab ${STATE.difficulty === 'simple' ? 'active' : ''}" onclick="switchDiff('simple',this)">🌱 مبسّط</button>
+        <button class="diff-tab ${STATE.difficulty === 'normal' ? 'active' : ''}" onclick="switchDiff('normal',this)">⭐ طبيعي</button>
+        <button class="diff-tab ${STATE.difficulty === 'advanced' ? 'active' : ''}" onclick="switchDiff('advanced',this)">🔥 متقدم</button>
+      </div>
+      <div class="lesson-content">
+        <div class="diff-content ${STATE.difficulty === 'simple' ? 'active' : ''}" id="diff-simple">${unit.content.simple}</div>
+        <div class="diff-content ${STATE.difficulty === 'normal' ? 'active' : ''}" id="diff-normal">${unit.content.normal}</div>
+        <div class="diff-content ${STATE.difficulty === 'advanced' ? 'active' : ''}" id="diff-advanced">${unit.content.advanced}</div>
+      </div>
+      <div class="btn-group" style="margin-top:25px;">
+        <button class="btn btn-primary" onclick="startQuiz(${unit.id})">📝 ابدأ الأسئلة (5 أسئلة)</button>
+        <button class="btn btn-secondary" onclick="safeSwitch('units')">⬅️ عودة للوحدات</button>
+      </div>`;
+  } catch(e) { console.error('renderLesson error:', e); }
+}
+
+function switchDiff(mode, btn) {
+  try {
+    document.querySelectorAll('.diff-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.diff-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    const el = document.getElementById('diff-' + mode);
+    if (el) el.classList.add('active');
+    STATE.difficulty = mode;
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+//  QUIZ ENGINE
+// ═══════════════════════════════════════════════
+function startQuiz(unitId) {
+  try {
+    STATE.currentUnit = unitId;
+    STATE.currentQuestion = 0;
+    STATE.answers[unitId] = {};
+    saveState();
+    renderQuiz();
+    showScreen('quiz');
+  } catch(e) { console.error('startQuiz error:', e); }
+}
+
+function renderQuiz() {
+  try {
+    const el = document.getElementById('quizScreen');
+    if (!el) return;
+    const unit = UNITS_DATA.find(u => u.id === STATE.currentUnit);
+    if (!unit) return;
+    const questions = shuffleQuestions(unit.questions);
+    const userAnswers = STATE.answers[STATE.currentUnit] || {};
+    el.innerHTML = `
+      <div class="card" style="margin-bottom:15px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 style="margin:0;">${unit.icon} ${unit.title}</h2>
+            <div style="color:#777;font-size:0.85em;margin-top:3px;">5 أسئلة | 4 درجات لكل سؤال | المجموع 20 درجة</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:1.5em;font-weight:800;color:var(--primary);">${Object.keys(userAnswers).length}/5</div>
+            <div style="font-size:0.8em;color:#777;">مجاب عليها</div>
+          </div>
+        </div>
+        <div class="progress-bar-container" style="margin-top:10px;">
+          <div class="progress-bar" style="width:${(Object.keys(userAnswers).length/5)*100}%"></div>
+        </div>
+      </div>
+      ${questions.map((q, qi) => renderQuestion(q, qi, unit.id)).join('')}
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="submitQuiz(${unit.id})">✅ تسليم الإجابات</button>
+        <button class="btn btn-secondary" onclick="openUnit(${unit.id})">📖 راجع المحتوى</button>
+      </div>`;
+  } catch(e) { console.error('renderQuiz error:', e); }
+}
+
+function shuffleQuestions(questions) {
+  try {
+    return questions.map(q => ({
+      ...q,
+      shuffled: shuffleOptions(q.options, q.correct)
+    }));
+  } catch(e) { return questions; }
+}
+
+function shuffleOptions(options, correctIndex) {
+  try {
+    const indexed = options.map((o, i) => ({ text: o, isCorrect: i === correctIndex }));
+    for (let i = indexed.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+    }
+    return indexed;
+  } catch(e) { return options.map((o, i) => ({ text: o, isCorrect: i === correctIndex })); }
+}
+
+function renderQuestion(q, qi, unitId) {
+  try {
+    const opts = q.shuffled || q.options.map((o, i) => ({ text: o, isCorrect: i === q.correct }));
+    const userAnswers = STATE.answers[unitId] || {};
+    const answered = userAnswers[qi] !== undefined;
+    const userAns = userAnswers[qi];
+    return `
+      <div class="question-card" id="qcard-${qi}">
+        <span class="question-type-badge">${q.type}</span>
+        <div class="question-text">س${qi + 1}: ${q.text}</div>
+        <ul class="options-list">
+          ${opts.map((opt, oi) => {
+            let cls = '';
+            if (answered) {
+              if (opt.isCorrect) cls = 'correct';
+              else if (oi === userAns && !opt.isCorrect) cls = 'wrong';
+            } else if (oi === userAns) cls = 'selected';
+            return `
+              <li class="option-item ${cls}" onclick="${answered ? '' : `selectAnswer(${qi},${oi},${unitId})`}" 
+                  style="${answered ? 'cursor:default' : ''}">
+                <div class="option-radio"></div>
+                <span class="option-text">${opt.text}</span>
+              </li>`;
+          }).join('')}
+        </ul>
+        ${STATE.difficulty === 'simple' && !answered ? `
+          <div class="hint-box" id="hint-${qi}" style="display:block;">
+            💡 <strong>تلميح:</strong> ${q.hint}
+          </div>` : ''}
+        ${answered ? `
+          <div class="feedback-box ${opts[userAns] && opts[userAns].isCorrect ? 'correct' : 'wrong'}" style="display:block;">
+            ${opts[userAns] && opts[userAns].isCorrect ? '✅ ' : '❌ '}${q.feedback}
+          </div>` : ''}
+      </div>`;
+  } catch(e) { return ''; }
+}
+
+function selectAnswer(qi, oi, unitId) {
+  try {
+    if (!STATE.answers[unitId]) STATE.answers[unitId] = {};
+    if (STATE.answers[unitId][qi] !== undefined) return;
+    STATE.answers[unitId][qi] = oi;
+    saveState();
+    renderQuiz();
+    setTimeout(() => {
+      const card = document.getElementById('qcard-' + qi);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 100);
+  } catch(e) { console.error('selectAnswer error:', e); }
+}
+
+function submitQuiz(unitId) {
+  try {
+    const userAnswers = STATE.answers[unitId] || {};
+    const answered = Object.keys(userAnswers).length;
+    if (answered < 5) {
+      if (!confirm(`لم تجب على ${5 - answered} أسئلة. هل تريد التسليم؟`)) return;
+    }
+    const unit = UNITS_DATA.find(u => u.id === unitId);
+    const questions = unit.questions;
+    let score = 0;
+    const details = [];
+    questions.forEach((q, qi) => {
+      const opts = q.options.map((o, i) => ({ text: o, isCorrect: i === q.correct }));
+      const userAns = userAnswers[qi];
+      const isCorrect = userAns !== undefined && opts[userAns] && opts[userAns].isCorrect;
+      if (isCorrect) score += 4;
+      details.push({ question: q.text, type: q.type, correct: isCorrect, userAns });
+    });
+    STATE.unitScores[unitId] = score;
+    const totalScorePercent = (score / 20) * 100;
+    setAdaptiveDifficulty(totalScorePercent);
+    if (Object.keys(STATE.unitScores).length === 5) {
+      STATE.completed = true;
+    }
+    saveState();
+    saveStudent();
+    renderUnitResult(unit, score, details);
+    showScreen('result');
+  } catch(e) { console.error('submitQuiz error:', e); }
+}
+
+// ═══════════════════════════════════════════════
+//  UNIT RESULT
+// ═══════════════════════════════════════════════
+function renderUnitResult(unit, score, details) {
+  try {
+    const el = document.getElementById('resultScreen');
+    if (!el) return;
+    const pct = (score / 20) * 100;
+    const color = pct >= 80 ? '#2e7d32' : pct >= 50 ? '#e65100' : '#c62828';
+    const errors = details.filter(d => !d.correct);
+    const errorTypes = {};
+    errors.forEach(e => { errorTypes[e.type] = (errorTypes[e.type] || 0) + 1; });
+    const strengths = details.filter(d => d.correct).map(d => d.type);
+    const weakTypes = Object.keys(errorTypes).join('، ') || 'لا يوجد';
+    const uniqueStrengths = [...new Set(strengths)].join('، ') || 'لا يوجد';
+    const rec = pct >= 80 ? 'أداء ممتاز! انتقل للوحدة التالية بثقة.' :
+                pct >= 50 ? 'أداء جيد. راجع النقاط التي أخطأت فيها.' :
+                'راجع المحتوى بعناية واستخدم التلميحات للمساعدة.';
+    el.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <h2>${unit.icon} نتيجة الوحدة ${unit.id}: ${unit.title}</h2>
+      </div>
+      <div class="score-circle" style="background:linear-gradient(135deg,${color},${color}99);">
+        <span>${score}</span>
+        <span class="score-label">من 20 درجة</span>
+      </div>
+      <div class="result-grid">
+        <div class="result-item"><div class="val">${pct.toFixed(0)}%</div><div class="lbl">النسبة المئوية</div></div>
+        <div class="result-item"><div class="val">${details.filter(d=>d.correct).length}/5</div><div class="lbl">إجابات صحيحة</div></div>
+        <div class="result-item"><div class="val">${errors.length}</div><div class="lbl">أخطاء</div></div>
+        <div class="result-item"><div class="val">${getLevel(pct).icon}</div><div class="lbl">${getLevel(pct).label}</div></div>
+      </div>
+      <div class="card">
+        <h3>📊 تحليل الأداء الذكي</h3>
+        <div class="alert alert-success">✅ <strong>نقاط القوة:</strong> ${uniqueStrengths}</div>
+        <div class="alert alert-warning">⚠️ <strong>أنواع الأخطاء:</strong> ${weakTypes}</div>
+        <div class="alert alert-info">💡 <strong>التوصية:</strong> ${rec}</div>
+        ${STATE.difficulty !== 'normal' ? `<div class="alert alert-info">🎯 <strong>المستوى التكيّفي التالي:</strong> ${STATE.difficulty === 'advanced' ? '🔥 متقدم – تحديات أعلى تنتظرك' : '🌱 مبسّط – مع تلميحات إضافية'}</div>` : ''}
+      </div>
+      <div class="card">
+        <h3>📋 تفاصيل الإجابات</h3>
+        ${details.map((d, i) => `
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0;">
+            <span style="font-size:1.2em;">${d.correct ? '✅' : '❌'}</span>
+            <div>
+              <div style="font-size:0.88em;font-weight:600;">س${i+1}: ${d.question.substring(0,60)}...</div>
+              <div style="font-size:0.78em;color:#777;">نوع: ${d.type} | ${d.correct ? 'إجابة صحيحة' : 'إجابة خاطئة'}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="btn-group">
+        ${STATE.completed ? `<button class="btn btn-gold" onclick="safeSwitch('certificate')">🏆 شهادة الإنجاز</button>` : ''}
+        <button class="btn btn-primary" onclick="safeSwitch('units')">📖 الوحدات التعليمية</button>
+        <button class="btn btn-secondary" onclick="startQuiz(${unit.id})">🔄 إعادة الاختبار</button>
+      </div>`;
+  } catch(e) { console.error('renderUnitResult error:', e); }
+}
+
+// ═══════════════════════════════════════════════
+//  ALL RESULTS SCREEN
+// ═══════════════════════════════════════════════
+function renderResults() {
+  try {
+    const el = document.getElementById('resultsScreen');
+    if (!el) return;
+    if (!STATE.started) { el.innerHTML = `<div class="alert alert-warning">⚠️ الرجاء تسجيل اسمك أولاً.</div>`; return; }
+    const total = getTotalScore();
+    const level = getLevel(total);
+    el.innerHTML = `
+      <div class="card" style="text-align:center;">
+        <h2>📊 نتائجي الكاملة</h2>
+        <div class="score-circle" style="background:linear-gradient(135deg,${level.color},${level.color}99);margin-top:15px;">
+          <span>${total}</span>
+          <span class="score-label">من 100 درجة</span>
+        </div>
+        <h3 style="margin-top:15px;color:${level.color};">${level.icon} ${level.label}</h3>
+        <p style="color:#777;margin-top:8px;">${level.desc}</p>
+      </div>
+      <div class="chart-bar-container">
+        <h3 style="margin-bottom:15px;color:var(--primary);">🏆 أداؤك في كل وحدة</h3>
+        ${UNITS_DATA.map(u => {
+          const s = getUnitScore(u.id);
+          return `
+            <div class="chart-row">
+              <div class="chart-label">${u.icon} ${u.title.substring(0,18)}...</div>
+              <div class="chart-bar-wrap">
+                <div class="chart-bar-fill" style="width:${(s/20)*100}%">${s}/20</div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+      ${STATE.completed ? `
+        <div class="alert alert-success" style="margin-top:20px;">
+          🎉 مبروك! أكملت جميع الوحدات الخمس. يمكنك الحصول على شهادتك الآن.
+        </div>
+        <button class="btn btn-gold" onclick="safeSwitch('certificate')">🏆 احصل على شهادتك</button>` : ''}`;
+  } catch(e) { console.error('renderResults error:', e); }
+}
+
+// ═══════════════════════════════════════════════
+//  CERTIFICATE
+// ═══════════════════════════════════════════════
+function renderCertificate() {
+  try {
+    const el = document.getElementById('certificateScreen');
+    if (!el) return;
+    if (!STATE.started) { el.innerHTML = `<div class="alert alert-warning">⚠️ الرجاء تسجيل اسمك أولاً.</div>`; return; }
+    const total = getTotalScore();
+    const level = getLevel(total);
+    const date = new Date().toLocaleDateString('ar-AE', { year: 'numeric', month: 'long', day: 'numeric' });
+    el.innerHTML = `
+      ${!STATE.completed ? `<div class="alert alert-warning">⚠️ يجب إكمال جميع الوحدات الخمس للحصول على الشهادة. أكملت ${Object.keys(STATE.unitScores).length}/5 وحدات.</div>` : ''}
+      <div class="certificate-wrapper">
+        <div class="certificate" id="certContent">
+          <div class="certificate-bg"></div>
+          <div class="cert-header">
+            <div class="cert-logo">🏫</div>
+            <div class="cert-school">مدرسة محمد بن راشد – الحلقة الثالثة – بنين – دبي</div>
+            <div class="cert-ornament">✦ ✦ ✦ ✦ ✦</div>
+            <div class="cert-title">شهادة إنجاز</div>
+            <div class="cert-divider"></div>
+          </div>
+          <div class="cert-body">
+            <p class="cert-text">يُشهد بأن الطالب المتفوق</p>
+            <div class="cert-student-name">${STATE.student.name}</div>
+            <p class="cert-text">من شعبة <strong>${STATE.student.class}</strong></p>
+            <p class="cert-text">قد أتمّ بنجاح جميع وحدات نظام التعلم الذاتي التفاعلي</p>
+            <p class="cert-text" style="font-weight:700;color:var(--primary);">مادة الدراسات الاجتماعية | الصف العاشر | الفصل الثالث 2025-2026</p>
+            <div class="cert-score">${total} / 100</div>
+            <div class="cert-level" style="color:${level.color};">${level.icon} المستوى: ${level.label}</div>
+            <p class="cert-text" style="margin-top:15px;font-style:italic;">${level.certDesc}</p>
+            <div class="cert-ornament" style="margin-top:15px;">❋ ❋ ❋</div>
+            <p class="cert-text" style="font-size:0.85em;color:#888;">تاريخ الإصدار: ${date}</p>
+          </div>
+          <div class="cert-divider"></div>
+          <div class="cert-footer">
+            <div class="cert-sig">
+              <div class="cert-sig-line"></div>
+              <div class="cert-sig-name">عبدالله علي عيسى</div>
+              <div class="cert-sig-role">مدير المدرسة</div>
+            </div>
+            <div class="cert-sig">
+              <div class="cert-sig-line"></div>
+              <div class="cert-sig-name">رائد السقار</div>
+              <div class="cert-sig-role">معلم الدراسات الاجتماعية</div>
+            </div>
+          </div>
+          <div class="cert-ornament" style="margin-top:15px;">🌟 ⭐ 🌟 ⭐ 🌟</div>
+        </div>
+      </div>
+      <div class="btn-group" style="justify-content:center;margin-top:20px;" class="no-print">
+        <button class="btn btn-primary no-print" onclick="window.print()">🖨️ طباعة الشهادة</button>
+        <button class="btn btn-secondary no-print" onclick="safeSwitch('results')">📊 نتائجي</button>
+      </div>`;
+  } catch(e) { console.error('renderCertificate error:', e); }
+}
+
+// ═══════════════════════════════════════════════
+//  TEACHER DASHBOARD
+// ═══════════════════════════════════════════════
+function renderTeacher() {
+  try {
+    const el = document.getElementById('teacherScreen');
+    if (!el) return;
+    const students = getStudents();
+    if (students.length === 0) {
+      el.innerHTML = `
+        <div class="card"><h2>👨‍🏫 لوحة تحكم المعلم</h2></div>
+        <div class="alert alert-info">ℹ️ لا يوجد بيانات طلاب حتى الآن. سيظهر هنا سجل أداء الطلاب بعد إتمامهم للاختبارات.</div>`;
+      return;
+    }
+    const avg = students.reduce((a, s) => a + (s.totalScore || 0), 0) / students.length;
+    const unitAvgs = {};
+    UNITS_DATA.forEach(u => {
+      const scores = students.map(s => (s.unitScores && s.unitScores[u.id]) || 0);
+      unitAvgs[u.id] = scores.reduce((a, b) => a + b, 0) / scores.length;
+    });
+    const hardestUnit = Object.entries(unitAvgs).sort((a,b) => a[1]-b[1])[0];
+    const hardestUnitData = UNITS_DATA.find(u => u.id === parseInt(hardestUnit[0]));
+    const completed = students.filter(s => s.completed).length;
+    el.innerHTML = `
+      <div class="card"><h2>👨‍🏫 لوحة تحكم المعلم – الدراسات الاجتماعية الصف العاشر</h2></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val">${students.length}</div><div class="stat-lbl">إجمالي الطلاب</div></div>
+        <div class="stat-card"><div class="stat-val">${avg.toFixed(1)}</div><div class="stat-lbl">متوسط الصف</div></div>
+        <div class="stat-card"><div class="stat-val">${completed}</div><div class="stat-lbl">أكملوا جميع الوحدات</div></div>
+        <div class="stat-card"><div class="stat-val">${hardestUnitData ? hardestUnitData.icon : '?'}</div><div class="stat-lbl">أصعب وحدة</div></div>
+      </div>
+      <div class="card">
+        <h3>📊 متوسط أداء الصف في كل وحدة</h3>
+        <div class="chart-bar-container">
+          ${UNITS_DATA.map(u => `
+            <div class="chart-row">
+              <div class="chart-label">${u.icon} الوحدة ${u.id}</div>
+              <div class="chart-bar-wrap">
+                <div class="chart-bar-fill" style="width:${(unitAvgs[u.id]/20)*100}%">${unitAvgs[u.id].toFixed(1)}/20</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <h3>📋 بيانات الطلاب التفصيلية</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>#</th><th>الاسم</th><th>الشعبة</th>
+              ${UNITS_DATA.map(u => `<th>${u.icon}</th>`).join('')}
+              <th>المجموع</th><th>المستوى</th><th>الحالة</th>
+            </tr></thead>
+            <tbody>
+              ${students.map((s, i) => {
+                const level = getLevel(s.totalScore || 0);
+                return `<tr>
+                  <td>${i+1}</td>
+                  <td style="font-weight:600;">${s.name}</td>
+                  <td>${s.class}</td>
+                  ${UNITS_DATA.map(u => `<td style="text-align:center;">${(s.unitScores && s.unitScores[u.id]) || '-'}</td>`).join('')}
+                  <td style="font-weight:800;color:var(--primary);">${s.totalScore || 0}</td>
+                  <td><span class="badge ${level.badge}">${level.label}</span></td>
+                  <td>${s.completed ? '✅' : '⏳'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔍 تحليل أنماط الضعف الجماعي</h3>
+        ${unitAvgs[hardestUnit[0]] < 12 ? `
+          <div class="alert alert-warning">⚠️ الوحدة ${hardestUnit[0]} (${hardestUnitData ? hardestUnitData.title : ''}) تُظهر ضعفاً جماعياً بمتوسط ${unitAvgs[hardestUnit[0]].toFixed(1)}/20. يُوصى بإعادة شرح هذا الموضوع.</div>` : 
+          `<div class="alert alert-success">✅ لا يوجد ضعف جماعي ملحوظ. أداء الصف مقبول في جميع الوحدات.</div>`}
+        ${avg < 50 ? `<div class="alert alert-warning">⚠️ متوسط الصف (${avg.toFixed(1)}) أقل من 50%. يُوصى بمراجعة شاملة.</div>` : ''}
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="exportCSV()">📥 تصدير CSV</button>
+        <button class="btn btn-secondary" onclick="exportJSON()">📄 تصدير JSON</button>
+        <button class="btn btn-danger" onclick="clearAllData()">🗑️ مسح جميع البيانات</button>
+      </div>`;
+  } catch(e) { console.error('renderTeacher error:', e); }
+}
+
+function exportCSV() {
+  try {
+    const students = getStudents();
+    let csv = 'الاسم,الشعبة,';
+    csv += UNITS_DATA.map(u => `الوحدة ${u.id}`).join(',');
+    csv += ',المجموع,المستوى,مكتمل\n';
+    students.forEach(s => {
+      csv += `${s.name},${s.class},`;
+      csv += UNITS_DATA.map(u => (s.unitScores && s.unitScores[u.id]) || 0).join(',');
+      csv += `,${s.totalScore || 0},${getLevel(s.totalScore || 0).label},${s.completed ? 'نعم' : 'لا'}\n`;
+    });
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'students_results.csv'; a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) { alert('خطأ في التصدير: ' + e.message); }
+}
+
+function exportJSON() {
+  try {
+    const students = getStudents();
+    const blob = new Blob([JSON.stringify(students, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'students_results.json'; a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) { alert('خطأ في التصدير: ' + e.message); }
+}
+
+function clearAllData() {
+  try {
+    if (confirm('هل أنت متأكد من مسح جميع بيانات الطلاب؟')) {
+      localStorage.removeItem('lms_students');
+      renderTeacher();
+    }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function getLevel(score) {
+  try {
+    if (score >= 90) return { label: 'متفوق', icon: '🌟', color: '#1b5e20', badge: 'badge-green', desc: 'أداء استثنائي يعكس فهماً عميقاً وشاملاً للمادة.', certDesc: 'أظهر الطالب تميزاً استثنائياً ومستوى فهم عالياً يستحق التقدير.' };
+    if (score >= 80) return { label: 'ممتاز', icon: '🏅', color: '#2e7d32', badge: 'badge-green', desc: 'أداء ممتاز يُجسّد إتقاناً واضحاً للمفاهيم الأساسية والتطبيقية.', certDesc: 'تميّز الطالب بمستوى ممتاز يعكس جهداً ومثابرة حقيقية.' };
+    if (score >= 70) return { label: 'جيد جداً', icon: '⭐', color: '#388e3c', badge: 'badge-green', desc: 'مستوى جيد جداً مع بعض الجوانب التي تحتاج تعزيزاً.', certDesc: 'أبدى الطالب مستوى جيداً جداً يُشير إلى فهم متين للمادة.' };
+    if (score >= 60) return { label: 'جيد', icon: '👍', color: '#f57f17', badge: 'badge-yellow', desc: 'مستوى جيد. استمر في العمل لتطوير مهاراتك.', certDesc: 'أتم الطالب متطلبات المادة بمستوى مقبول.' };
+    if (score >= 50) return { label: 'مقبول', icon: '📗', color: '#e65100', badge: 'badge-yellow', desc: 'مستوى مقبول. يحتاج مزيداً من المراجعة والممارسة.', certDesc: 'اجتاز الطالب الحد الأدنى المطلوب.' };
+    return { label: 'يحتاج دعم', icon: '💪', color: '#c62828', badge: 'badge-red', desc: 'يحتاج إلى دعم إضافي ومراجعة شاملة للمحتوى.', certDesc: 'الطالب في مرحلة التطور ويحتاج إلى مزيد من الدعم.' };
+  } catch(e) { return { label: 'غير محدد', icon: '❓', color: '#777', badge: 'badge-yellow', desc: '', certDesc: '' }; }
+}
+
+// ═══════════════════════════════════════════════
+//  SAFE INIT
+// ═══════════════════════════════════════════════
+function safeInit() {
+  try {
+    loadState();
+    renderHome();
+    showScreen('home');
+    setTimeout(() => {
+      try {
+        document.getElementById('loadingOverlay').style.display = 'none';
+      } catch(e) {}
+    }, 1500);
+  } catch(e) {
+    console.error('Init error:', e);
+    try { document.getElementById('loadingOverlay').style.display = 'none'; } catch(e2) {}
+  }
+}
+
+// START
+safeInit();
+
+} catch(globalError) {
+  console.error('Global error:', globalError);
+  try { document.getElementById('loadingOverlay').style.display = 'none'; } catch(e) {}
+}
+</script>
+</body>
+</html>
+```
